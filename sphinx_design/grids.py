@@ -226,7 +226,7 @@ class GridItemCardDirective(SdDirective):
         # captured verbatim; ``CardDirective.create_card`` normalises it
         # per ``link-type`` (whitespace is significant for reference targets)
         "link": directives.unchanged_required,
-        "link-type": make_choice(["url", "any", "ref", "doc"]),
+        "link-type": CardDirective.option_spec["link-type"],
         "link-alt": directives.unchanged,
         "link-new-tab": directives.flag,
         "shadow": make_choice(["none", "sm", "md", "lg"]),

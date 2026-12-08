@@ -83,7 +83,7 @@ class CardDirective(SdDirective):
         "img-background": directives.uri,
         "img-alt": directives.unchanged,
         "link": directives.unchanged_required,
-        "link-type": make_choice(["url", "any", "ref", "doc"]),
+        "link-type": make_choice(["url", "any", "ref", "doc", "download"]),
         "link-alt": directives.unchanged,
         "link-new-tab": directives.flag,
         "shadow": make_choice(["none", "sm", "md", "lg"]),
@@ -227,6 +227,13 @@ class CardDirective(SdDirective):
                 refuri=link_target,
                 classes=_classes,
             )
+        elif link_type == "download":
+            link = addnodes.download_reference(
+                _rawtext,
+                _rawtext,
+                reftarget=link_target,
+                classes=_classes,
+            )
         else:
             ref_options = {
                 # TODO the presence of classes raises an error if the link cannot be found
@@ -266,14 +273,17 @@ class CardDirective(SdDirective):
         - ``doc`` / ``any``: internal whitespace runs are collapsed, but case is
           preserved (docnames are case-sensitive; the ``any`` resolver
           lowercases internally where needed).
+        - ``download``: preserve the case and internal whitespace of the filename.
 
         :param target: The raw ``link`` option value.
         :param link_type: The ``link-type`` option
-            (``url``/``ref``/``doc``/``any``).
+            (``url``/``ref``/``doc``/``any``/``download``).
         :return: The normalised reference target.
         """
         if link_type == "url":
             return directives.uri(target)
+        if link_type == "download":
+            return target.strip()
         target = ws_re.sub(" ", target).strip()
         if link_type == "ref":
             return target.lower()
