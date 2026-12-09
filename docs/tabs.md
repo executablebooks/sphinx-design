@@ -31,6 +31,12 @@ Content 2
 
 See the [Material Design](https://material.io/components/tabs) description for further details.
 
+In LaTeX output, all tab contents are shown in order as a definition list, with the tab labels as terms rather than headings.
+This also applies to `tab-set-code`. HTML output remains interactive.
+
+If your LaTeX preamble redefined `sphinxclasssd-tab-set` or `sphinxclasssd-tab-item` to create a definition list,
+remove those overrides to avoid nesting the old workaround inside the new layout.
+
 (tabs-vertical)=
 
 ## Vertical Tabs
