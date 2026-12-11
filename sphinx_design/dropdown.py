@@ -24,6 +24,7 @@ def setup_dropdown(app: Sphinx) -> None:
     app.add_node(dropdown_title, html=(visit_dropdown_title, depart_dropdown_title))
     app.add_directive("dropdown", DropdownDirective)
     app.add_post_transform(DropdownHtmlTransform)
+    app.add_post_transform(DropdownLatexTransform)
 
 
 class dropdown_main(nodes.Element, nodes.General):  # noqa: N801
@@ -71,7 +72,8 @@ class DropdownDirective(SdDirective):
     This allows for a default rendering in non-HTML outputs.
 
     The ``DropdownHtmlTransform`` then transforms this container
-    into the HTML specific structure.
+    into the HTML specific structure, and ``DropdownLatexTransform`` converts it
+    into an admonition for LaTeX output.
     """
 
     optional_arguments = 1  # title of dropdown
@@ -243,4 +245,73 @@ class DropdownHtmlTransform(SphinxPostTransform):
                         para["classes"] = [*para.get("classes", []), "sd-card-text"]
             newnode += body_node
             # newnode += open_marker
+            node.replace_self(newnode)
+
+
+class DropdownLatexTransform(SphinxPostTransform):
+    """Transform dropdown containers into admonitions for LaTeX output.
+
+    Without this transform, a dropdown's title ``rubric`` is emitted as
+    ``\\subsubsection*``, making dropdowns appear as headings in LaTeX/PDF.
+    Replacing the container with a ``nodes.admonition`` renders each dropdown
+    as a titled ``sphinxadmonition`` box instead.
+    """
+
+    default_priority = 199
+    formats = ("latex",)
+
+    def run(self, **kwargs: Any) -> None:
+        """Run the transform."""
+        document: nodes.document = self.document
+        for node in list(document.findall(lambda n: is_component(n, "dropdown"))):
+            newnode = nodes.admonition("", classes=["sd-dropdown"])
+            newnode.source = node.source
+            newnode.line = node.line
+
+            ids: list[str] = list(node.get("ids", ()))
+            if (
+                node["has_title"]
+                and node.children
+                and isinstance(node[0], nodes.rubric)
+            ):
+                rubric = node[0]
+                title = nodes.title("", "", *list(rubric.children))
+                title.source = rubric.source
+                title.line = rubric.line
+                ids.extend(rubric.get("ids", ()))
+                body_children = list(node[1:])
+            else:
+                title = nodes.title("", "")
+                title.source = node.source
+                title.line = node.line
+                body_children = list(node.children)
+
+            newnode["ids"] = list(dict.fromkeys(ids))
+            newnode += title
+            newnode += body_children
+
+            # Sphinx's LaTeX writer emits labels for preceding ``target`` nodes,
+            # not for admonition ``ids`` directly; preserve any id (such as from
+            # ``:name:``) that is not already covered by a preceding target.
+            existing_target_ids: set[str] = set()
+            if node.parent is not None:
+                idx = node.parent.index(node) - 1
+                while idx >= 0 and isinstance(node.parent[idx], nodes.target):
+                    prev = node.parent[idx]
+                    if prev.get("refid"):
+                        existing_target_ids.add(prev["refid"])
+                    existing_target_ids.update(prev.get("ids", ()))
+                    idx -= 1
+            targets = [
+                nodes.target("", "", refid=target_id)
+                for target_id in newnode["ids"]
+                if target_id not in existing_target_ids
+            ]
+            # Insert targets separately so ``replace_self`` transfers basic
+            # attributes (``ids``, ``names``) onto ``newnode`` rather than the
+            # first ``target`` node.
+            if targets and node.parent is not None:
+                insert_idx = node.parent.index(node)
+                for offset, target in enumerate(targets):
+                    node.parent.insert(insert_idx + offset, target)
             node.replace_self(newnode)
