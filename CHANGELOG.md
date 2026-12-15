@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Added
+
+- Add a `:print-all:` option to print every tab in a tab set.
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),
