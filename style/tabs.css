@@ -151,3 +151,29 @@ html .sd-tab-set > label:hover {
     padding-inline-start: 1.5rem;
   }
 }
+
+@media print {
+  .sd-tab-set-print-all {
+    display: block;
+  }
+
+  .sd-tab-set-print-all > input {
+    display: none;
+  }
+
+  .sd-tab-set.sd-tab-set-print-all > input + label {
+    display: block;
+    color: inherit;
+    break-after: avoid;
+    border: 0;
+    padding: 0;
+  }
+
+  .sd-tab-set-print-all > .sd-tab-content {
+    display: block;
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: .25rem 0 .75rem;
+  }
+}

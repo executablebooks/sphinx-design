@@ -47,6 +47,7 @@ class TabSetDirective(SdDirective):
     has_content = True
     option_spec = {
         "orientation": make_choice(ORIENTATIONS),
+        "print-all": directives.flag,
         "sync-group": directives.unchanged_required,
         "class": directives.class_option,
     }
@@ -58,6 +59,7 @@ class TabSetDirective(SdDirective):
             classes=[
                 "sd-tab-set",
                 *orientation_classes(self.options.get("orientation")),
+                *(["sd-tab-set-print-all"] if "print-all" in self.options else []),
                 *self.options.get("class", []),
             ],
         )
@@ -165,6 +167,7 @@ class TabSetCodeDirective(SdDirective):
     option_spec = {
         "no-sync": directives.flag,
         "orientation": make_choice(ORIENTATIONS),
+        "print-all": directives.flag,
         "sync-group": directives.unchanged_required,
         "class-set": directives.class_option,
         "class-item": directives.class_option,
@@ -177,6 +180,7 @@ class TabSetCodeDirective(SdDirective):
             classes=[
                 "sd-tab-set",
                 *orientation_classes(self.options.get("orientation")),
+                *(["sd-tab-set-print-all"] if "print-all" in self.options else []),
                 *self.options.get("class-set", []),
             ],
         )

@@ -296,10 +296,18 @@ Content 2
 :::::
 ::::::
 
+
+## Printing tabs
+
+Add `:print-all:` to a `tab-set` or `tab-set-code` to print every tab in order, with its label above its content. The tabs still work as usual on screen.
+
 ## `tab-set` options
 
 orientation
 : `horizontal` (default) or `vertical`, see {ref}`tabs-vertical`.
+
+print-all
+: Show every tab when printing.
 
 sync-group
 : A group name for synchronised tab sets (default `tab`).
@@ -314,6 +322,9 @@ no-sync
 
 orientation
 : `horizontal` (default) or `vertical`, see {ref}`tabs-vertical`.
+
+print-all
+: Show every tab when printing.
 
 sync-group
 : A group name for synchronised tab sets (default `code`).
