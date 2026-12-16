@@ -189,6 +189,14 @@ The entire card can be clicked to open `https://example.com` in a new tab.
 The entire card can be clicked to navigate to the `cards-clickable` reference target.
 :::
 
+:::{card} Download the example
+:link: snippets/rst/card-link.txt
+:link-type: download
+:link-alt: Download the reStructuredText source for the clickable card example
+
+Save the reStructuredText source to try the example in your own documentation.
+:::
+
 `````{dropdown-syntax}
 
 ````{tab-set-code}
@@ -325,7 +333,10 @@ link
 : Turn the entire card into a clickable link to an external/internal target.
 
 link-type
-: Type of link: `url` (default), `ref`, `doc`, `any`.
+: Type of link: `url` (default), `ref`, `doc`, `any`, or `download`.
+  Use `download` with a source file (for example, `:link: files/guide.pdf`)
+  to have Sphinx copy the file into the HTML build and link the whole card to it.
+  A relative file path is resolved from the document containing the card.
 
 link-alt
 : Alternative text for the link (that will be used by screen-readers).
@@ -333,7 +344,7 @@ link-alt
 link-new-tab
 : Flag. When set, the card link opens in a new browser tab
   (`target="_blank"`, `rel="noreferrer noopener"`).
-  Works with all `link-type` values; has no effect without `link`.
+  Has no effect without `link` or on `download` links, which use the browser's download handling.
   Sphinx renders the `rel` attribute only from version 7.4;
   browsers already treat `target="_blank"` links as `noopener`.
   It affects only HTML-based output (HTML, EPUB); other formats ignore it.

@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- Support `:link-type: download` on cards and grid item cards to link to downloadable files ({issue}`56`).
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),

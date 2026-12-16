@@ -13,6 +13,7 @@ to ``CardDirective.create_card``.
 """
 
 import re
+from urllib.parse import unquote
 
 from docutils.parsers.rst import directives
 import pytest
@@ -93,6 +94,43 @@ def test_get_link_target_normalisation():
     # doc / any: whitespace collapsed, case preserved
     assert CardDirective.get_link_target("My   Doc\n Name", "doc") == "My Doc Name"
     assert CardDirective.get_link_target("My   Any\n Target", "any") == "My Any Target"
+
+
+def test_card_and_grid_item_download(sphinx_builder):
+    """Both card types should link to the file Sphinx copied for download."""
+    builder = sphinx_builder(conf_kwargs={"extensions": ["sphinx_design"]})
+    builder.src_path.joinpath("index.rst").write_text(
+        "Cards\n=====\n\n.. toctree::\n\n   guide/downloads\n", encoding="utf8"
+    )
+    guide = builder.src_path / "guide"
+    guide.mkdir()
+    guide.joinpath("Release Notes.txt").write_bytes(b"release notes\n")
+    guide.joinpath("downloads.rst").write_text(
+        """Downloads
+=========
+
+.. card:: Release notes
+    :link: Release Notes.txt
+    :link-type: download
+    :link-alt: Get the notes
+
+.. grid::
+
+    .. grid-item-card:: Release notes
+        :link: Release Notes.txt
+        :link-type: download
+""",
+        encoding="utf8",
+    )
+
+    builder.build()
+    page = builder.out_path / "guide" / "downloads.html"
+    html = page.read_text(encoding="utf8")
+    hrefs = _stretched_link_hrefs(html)
+    assert len(hrefs) == 2 and hrefs[0] == hrefs[1]
+    assert hrefs[0].startswith("../_downloads/")
+    assert (page.parent / unquote(hrefs[0])).read_bytes() == b"release notes\n"
+    assert ">Get the notes</a>" in html
 
 
 CARD_MULTIWORD = {
