@@ -503,3 +503,83 @@ def test_card_link_without_new_tab(fmt, sphinx_builder):
     for tag in _stretched_link_tags(html):
         assert "target=" not in tag, tag
         assert "rel=" not in tag, tag
+
+
+# ---------------------------------------------------------------------------
+# docutils hyperlink target tests (#164)
+# ---------------------------------------------------------------------------
+
+HYPERLINK_TARGET_RST = """
+Heading
+=======
+
+.. include:: links.txt
+
+.. _my target phrase: https://example.com/phrase
+.. _indirect-alias: ext-target_
+
+.. grid:: 2
+
+    .. grid-item-card:: External target from include
+        :link: ext-target_
+
+        Card 1
+
+    .. grid-item-card:: Phrase target
+        :link: `my target phrase`_
+        :link-new-tab:
+
+        Card 2
+
+.. card:: Indirect target
+    :link: indirect-alias_
+
+    Card 3
+
+.. card:: URL ending with underscore
+    :link: https://example.com/path_
+
+    Card 4
+"""
+
+
+def test_card_link_docutils_hyperlink_targets(sphinx_builder):
+    """Docutils hyperlink targets (simple, phrase, indirect, included) resolve
+    on ``card`` and ``grid-item-card`` ``:link:`` options (#164), while plain URLs
+    ending with an underscore remain literal URIs.
+    """
+    builder = sphinx_builder()
+    (builder.src_path / "links.txt").write_text(
+        ".. _ext-target: https://example.com/from-include\n",
+        encoding="utf8",
+    )
+    (builder.src_path / "index.rst").write_text(HYPERLINK_TARGET_RST, encoding="utf8")
+    builder.build(assert_pass=True)
+
+    html = (builder.out_path / "index.html").read_text(encoding="utf8")
+    assert _stretched_link_hrefs(html) == [
+        "https://example.com/from-include",
+        "https://example.com/phrase",
+        "https://example.com/from-include",
+        "https://example.com/path_",
+    ]
+    tags = _stretched_link_tags(html)
+    assert 'target="_blank"' not in tags[0]
+    assert 'target="_blank"' in tags[1]
+    if RENDERS_REL:
+        assert 'rel="noreferrer noopener"' in tags[1]
+
+
+def test_card_link_unknown_hyperlink_target_errors(sphinx_builder):
+    """An undefined docutils hyperlink target reports a docutils target error."""
+    rst = """
+Heading
+=======
+
+.. card:: Missing target
+    :link: no-such-target_
+
+    Card body
+"""
+    builder = _build(sphinx_builder, "rst", rst, "", assert_pass=False)
+    assert 'Unknown target name: "no-such-target"' in builder.warnings

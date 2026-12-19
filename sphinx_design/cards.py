@@ -4,7 +4,7 @@ import re
 from typing import TYPE_CHECKING, NamedTuple
 
 from docutils import nodes
-from docutils.parsers.rst import directives
+from docutils.parsers.rst import directives, states
 from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.util import ws_re
@@ -220,13 +220,32 @@ class CardDirective(SdDirective):
         _rawtext = options.get("link-alt") or link_raw
         link: nodes.Element
         if link_type == "url":
-            link = nodes.reference(
-                _rawtext,
-                "",
-                nodes.inline(_rawtext, _rawtext),
-                refuri=link_target,
-                classes=_classes,
+            block = states.escape2null(link_raw).splitlines()
+            target_type, data = inst.state.parse_target(
+                block, inst.block_text, inst.lineno
             )
+            if target_type == "refname":
+                text = options.get("link-alt") or data
+                link = nodes.reference(
+                    text,
+                    "",
+                    nodes.inline(text, text),
+                    refname=nodes.fully_normalize_name(data),
+                    name=nodes.whitespace_normalize_name(data),
+                    classes=_classes,
+                )
+                link.indirect_reference_name = data
+                inst.state.document.note_refname(link)
+            elif target_type == "refuri":
+                link = nodes.reference(
+                    _rawtext,
+                    "",
+                    nodes.inline(_rawtext, _rawtext),
+                    refuri=data,
+                    classes=_classes,
+                )
+            else:
+                link = data
         else:
             ref_options = {
                 # TODO the presence of classes raises an error if the link cannot be found
