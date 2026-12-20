@@ -1,6 +1,9 @@
+from typing import Any
+
 from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx.application import Sphinx
+from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util.logging import getLogger
 
 from .cards import CardDirective
@@ -24,11 +27,29 @@ DIRECTIVE_NAME_GRID_ITEM = "grid-item"
 DIRECTIVE_NAME_GRID_ITEM_CARD = "grid-item-card"
 
 
-def setup_grids(app: Sphinx):
+def setup_grids(app: Sphinx) -> None:
     """Setup the grid components."""
     app.add_directive(DIRECTIVE_NAME_GRID, GridDirective)
     app.add_directive(DIRECTIVE_NAME_GRID_ITEM, GridItemDirective)
     app.add_directive(DIRECTIVE_NAME_GRID_ITEM_CARD, GridItemCardDirective)
+    app.add_post_transform(GridLatexTransform)
+
+
+class GridLatexTransform(SphinxPostTransform):
+    """Keep each grid cell and its images together in LaTeX reading order."""
+
+    default_priority = 199
+    formats = ("latex",)
+
+    def run(self, **kwargs: Any) -> None:
+        """End each cell's paragraph even when it ends with an inline card title."""
+        for row in self.document.findall(lambda n: is_component(n, "grid-row")):
+            items = [n for n in row.children if is_component(n, "grid-item")]
+            for item in items:
+                end = (
+                    r"\par" if item is items[-1] else r"\par\addvspace{\medskipamount}"
+                )
+                item.append(nodes.raw("", end, format="latex"))
 
 
 def _media_option(

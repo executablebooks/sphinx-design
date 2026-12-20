@@ -6,6 +6,9 @@
 
 Grids are based on a 12 column system, which can adapt to the size of the viewing screen.
 
+LaTeX builds stack grid items in source order with a small gap between items.
+Each card title stays separate from the next item, including when that item starts with an image.
+
 A `grid` directive can be set with the number of default columns (1 to 12);
 either a single number for all screen sizes, or four numbers for extra-small (<576px), small (768px), medium (992px) and large screens (>1200px),
 then child `grid-item` directives should be set for each item.
