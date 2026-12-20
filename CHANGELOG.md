@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- 🐛 FIX: Separate grid items in LaTeX so that a card title cannot run into the next image ({issue}`179`).
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),
