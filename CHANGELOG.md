@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Improve
+
+- Render LaTeX tabs as a definition list instead of section headings ({issue}`218`).
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),

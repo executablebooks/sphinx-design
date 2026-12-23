@@ -37,6 +37,7 @@ def setup_tabs(app: Sphinx) -> None:
     app.add_directive("tab-item", TabItemDirective)
     app.add_directive("tab-set-code", TabSetCodeDirective)
     app.add_post_transform(TabSetHtmlTransform)
+    app.add_post_transform(TabSetLatexTransform)
     app.add_node(sd_tab_input, html=(visit_tab_input, depart_tab_input))
     app.add_node(sd_tab_label, html=(visit_tab_label, depart_tab_label))
 
@@ -360,3 +361,45 @@ class TabSetHtmlTransform(SphinxPostTransform):
                 children.append(tab_content)
 
             tab_set.children = preserved + children
+
+
+class TabSetLatexTransform(SphinxPostTransform):
+    """Render tabs in LaTeX as native definition lists, not headings."""
+
+    default_priority = 200
+    formats = ("latex",)
+
+    def run(self, **kwargs: Any) -> None:
+        """Keep the printed labels and contents of each tab set."""
+        for tab_set in reversed(
+            list(self.document.findall(lambda node: is_component(node, "tab-set")))
+        ):
+            tab_items = [
+                child for child in tab_set.children if is_component(child, "tab-item")
+            ]
+            if not tab_items or any(
+                len(item.children) != 2
+                or not isinstance(item.children[0], nodes.rubric)
+                or not is_component(item.children[1], "tab-content")
+                for item in tab_items
+            ):
+                continue
+
+            tab_list = nodes.definition_list()
+            for tab_item in tab_items:
+                label, content = tab_item.children
+                term = nodes.term(label.rawsource, "", *label.children)
+                # Sphinx emits the label anchors from the term, including IDs
+                # propagated to the original tab-item container.
+                term["ids"] = list(dict.fromkeys([*label["ids"], *tab_item["ids"]]))
+                term.source, term.line = label.source, label.line
+                definition = nodes.definition("", content)
+                tab_list += nodes.definition_list_item("", term, definition)
+
+            preserved = [
+                child
+                for child in tab_set.children
+                if not is_component(child, "tab-item")
+            ]
+            tab_set.children = preserved
+            tab_set.append(tab_list)
