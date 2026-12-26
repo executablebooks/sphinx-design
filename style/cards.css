@@ -124,6 +124,21 @@
   border-bottom-right-radius: calc(0.25rem - 1px);
 }
 
+/* Side images stack by default. The sm breakpoint is generated from design.toml. */
+.sd-card-content-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sd-card-horizontal > .sd-card-img-left,
+.sd-card-horizontal > .sd-card-img-right {
+  flex: none;
+  width: 100%;
+  object-fit: cover;
+}
+
 /* sd-cards-carousel is not part of Bootstrap: a single row of scrollable cards
    with a standard width for each card. */
 

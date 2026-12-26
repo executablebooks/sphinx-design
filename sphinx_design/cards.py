@@ -80,6 +80,8 @@ class CardDirective(SdDirective):
         "text-align": text_align,
         "img-top": directives.uri,
         "img-bottom": directives.uri,
+        "img-left": directives.uri,
+        "img-right": directives.uri,
         "img-background": directives.uri,
         "img-alt": directives.unchanged,
         "link": directives.unchanged_required,
@@ -127,7 +129,9 @@ class CardDirective(SdDirective):
         img_alt = options.get("img-alt") or ""
 
         container = card
-        if "img-background" in options:
+        if "img-left" in options or "img-right" in options:
+            container = cls._add_side_image(inst, card, options, img_alt)
+        elif "img-background" in options:
             card.append(
                 nodes.image(
                     uri=options["img-background"],
@@ -200,6 +204,22 @@ class CardDirective(SdDirective):
             container.append(cls._create_link(inst, options))
 
         return card
+
+    @staticmethod
+    def _add_side_image(
+        inst: SphinxDirective, card: nodes.container, options: dict, alt: str
+    ) -> nodes.container:
+        """Return the content column, keeping the stacked layout in document order."""
+        side = "img-left" if "img-left" in options else "img-right"
+        positions = {"img-left", "img-right", "img-top", "img-bottom", "img-background"}
+        if len(positions.intersection(options)) > 1:
+            raise inst.error(f"{side} cannot be combined with other image positions")
+        card["classes"].append("sd-card-horizontal")
+        image = nodes.image(uri=options[side], alt=alt, classes=[f"sd-card-{side}"])
+        content = create_component("card-content-col", ["sd-card-content-col"])
+        inst.set_source_info(content)
+        card.extend([image, content] if side == "img-left" else [content, image])
+        return content
 
     @classmethod
     def _create_link(

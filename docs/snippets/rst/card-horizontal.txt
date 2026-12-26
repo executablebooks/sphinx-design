@@ -1,0 +1,15 @@
+.. card:: Two columns
+    :img-left: images/tiles.svg
+    :img-alt: Four tiles in two rows of two
+
+    A two-column grid places two items in each row.
+
+.. grid:: 1
+
+    .. grid-item-card:: Sphinx Design
+        :img-right: images/tiles.svg
+        :link: index
+        :link-type: doc
+        :link-alt: Sphinx Design home
+
+        Click anywhere on this card to return to the home page.

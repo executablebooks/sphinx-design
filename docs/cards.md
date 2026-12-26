@@ -160,6 +160,44 @@ Footer
 ````
 `````
 
+### Side images
+
+Use `img-left` or `img-right` on a `card` or `grid-item-card` to place an image beside the content.
+The image covers 33% of the card width by default. To change this, set the CSS custom property
+`--sd-card-img-width` on the card, for example to `25%`.
+Below the `sm` breakpoint (576px), the image spans the full width above the content for
+`img-left` or below it for `img-right`.
+
+:::{card} Two columns
+:img-left: images/tiles.svg
+:img-alt: Four tiles in two rows of two
+
+A two-column grid places two items in each row.
+:::
+
+::::{grid} 1
+:::{grid-item-card} Sphinx Design
+:img-right: images/tiles.svg
+:link: index
+:link-type: doc
+:link-alt: Sphinx Design home
+
+Click anywhere on this card to return to the home page.
+:::
+::::
+
+`````{dropdown-syntax}
+
+````{tab-set-code}
+```{literalinclude} ./snippets/myst/card-horizontal.txt
+:language: markdown
+```
+```{literalinclude} ./snippets/rst/card-horizontal.txt
+:language: rst
+```
+````
+`````
+
 (cards-clickable)=
 
 ## Clickable cards
@@ -317,6 +355,10 @@ img-top
 
 img-bottom
 : A URI (relative file path or URL) to an image to be placed below the content.
+
+img-left, img-right
+: A URI for an image to the left or right of the content.
+  Use only one side and omit `img-top`, `img-bottom` and `img-background`.
 
 img-alt
 : Alternative text for the image (that will be used by screen-readers).
