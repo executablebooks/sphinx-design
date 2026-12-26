@@ -586,3 +586,14 @@ def test_card_footer_line_attribution(sphinx_builder):
     assert "Unknown directive type" in builder.warnings
     assert f"index.rst:{error_line}:" in builder.warnings
     assert f"index.rst:{card_line}:" not in builder.warnings
+
+
+@pytest.mark.parametrize("other", ["right", "top", "bottom", "background"])
+def test_conflicting_card_images(sphinx_builder, other):
+    builder = _rst_builder(sphinx_builder)
+    builder.src_path.joinpath("index.rst").write_text(
+        f".. card::\n   :img-left: a.svg\n   :img-{other}: b.svg\n\n   Body\n",
+        encoding="utf8",
+    )
+    builder.build(assert_pass=False)
+    assert "cannot be combined with other image positions" in builder.warnings

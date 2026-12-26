@@ -76,6 +76,7 @@ ASSEMBLY: list[str | tuple[str, str]] = [
     "icons.css",
     ("gen", "avatars"),
     "cards.css",
+    ("gen", "card_horizontal"),
     ("gen", "card_cols"),
     "containers.css",
     ("gen", "container_media"),
@@ -318,6 +319,18 @@ def gen_avatars(data: dict) -> str:
     return "\n".join(lines)
 
 
+def gen_card_horizontal(data: dict) -> str:
+    """Place side images next to the card content from the sm breakpoint."""
+    sm = next(bp["min"] for bp in data["breakpoints"] if bp["name"] == "sm")
+    return (
+        f"@media (min-width: {sm}) {{"
+        ".sd-card-horizontal {flex-direction: row}"
+        ".sd-card-horizontal > .sd-card-img-left,"
+        ".sd-card-horizontal > .sd-card-img-right {width: var(--sd-card-img-width, 33%)}"
+        "}"
+    )
+
+
 def gen_card_cols(data: dict) -> str:
     """``.sd-card-cols-<n>`` carousel card widths."""
     # slightly under 100% so the (i+1)th card peeks in, hinting at more.
@@ -463,6 +476,7 @@ GENERATORS = {
     "borders": gen_borders,
     "buttons": gen_buttons,
     "avatars": gen_avatars,
+    "card_horizontal": gen_card_horizontal,
     "card_cols": gen_card_cols,
     "container_media": gen_container_media,
     "grids": gen_grids,

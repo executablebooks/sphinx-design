@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- Add `img-left` and `img-right` to place an image beside the content of a `card` or `grid-item-card` ({issue}`211`).
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),

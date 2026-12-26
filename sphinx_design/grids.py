@@ -222,6 +222,8 @@ class GridItemCardDirective(SdDirective):
         "img-background": directives.uri,
         "img-top": directives.uri,
         "img-bottom": directives.uri,
+        "img-left": directives.uri,
+        "img-right": directives.uri,
         "img-alt": directives.unchanged,
         # captured verbatim; ``CardDirective.create_card`` normalises it
         # per ``link-type`` (whitespace is significant for reference targets)
@@ -271,6 +273,8 @@ class GridItemCardDirective(SdDirective):
                 "img-background",
                 "img-top",
                 "img-bottom",
+                "img-left",
+                "img-right",
                 "img-alt",
                 "link",
                 "link-type",
