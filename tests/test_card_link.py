@@ -12,6 +12,7 @@ that previously also ran ``:link:`` through ``directives.uri`` before delegating
 to ``CardDirective.create_card``.
 """
 
+from collections.abc import Callable
 import re
 
 from docutils.parsers.rst import directives
@@ -19,6 +20,7 @@ import pytest
 import sphinx
 
 from sphinx_design.cards import CardDirective
+from sphinx_design.testing import SphinxBuilder
 
 try:
     import myst_parser  # noqa: F401
@@ -300,6 +302,55 @@ def _assert_opens_in_new_tab(html):
         assert 'rel="noreferrer noopener"' in tags[0], tags[0]
     else:
         assert "rel=" not in tags[0], tags[0]
+
+
+@pytest.mark.parametrize("fmt", ["rst", MYST_PARAM])
+def test_card_link_classes(
+    fmt: str, sphinx_builder: Callable[..., SphinxBuilder]
+) -> None:
+    """Custom classes reach the anchor for direct and resolved card links."""
+    rst = """
+Links
+=====
+
+Section
+-------
+
+.. card:: External
+    :link: https://example.com
+    :class-link: track external-card
+
+.. grid:: 1
+
+    .. grid-item-card:: Internal
+        :link: section
+        :link-type: ref
+        :class-link: track internal-card
+"""
+    myst = """
+# Links
+
+## Section
+
+:::{card} External
+:link: https://example.com
+:class-link: track external-card
+:::
+
+::::{grid} 1
+:::{grid-item-card} Internal
+:link: section
+:link-type: ref
+:class-link: track internal-card
+:::
+::::
+"""
+    builder = _build(sphinx_builder, fmt, rst, myst)
+    html = (builder.out_path / "index.html").read_text(encoding="utf8")
+    assert _stretched_link_hrefs(html) == ["https://example.com", "#section"]
+    external, internal = _stretched_link_tags(html)
+    assert "track external-card" in external
+    assert "track internal-card" in internal
 
 
 NEW_TAB_URL_RST = """

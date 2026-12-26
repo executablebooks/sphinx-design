@@ -355,6 +355,9 @@ footer
 class-card
 : Additional CSS classes for the card container element.
 
+class-link
+: Additional CSS classes for the link element when `link` is set.
+
 class-header
 : Additional CSS classes for the header element.
 
