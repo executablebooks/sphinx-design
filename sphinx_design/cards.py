@@ -92,6 +92,7 @@ class CardDirective(SdDirective):
         "header": directives.unchanged,
         "footer": directives.unchanged,
         "class-card": directives.class_option,
+        "class-link": directives.class_option,
         "class-header": directives.class_option,
         "class-body": directives.class_option,
         "class-title": directives.class_option,
@@ -212,7 +213,11 @@ class CardDirective(SdDirective):
         on the reference, once any cross-reference has been resolved.
         """
         link_container = PassthroughTextElement()
-        _classes = ["sd-stretched-link", "sd-hide-link-text"]
+        _classes = [
+            "sd-stretched-link",
+            "sd-hide-link-text",
+            *options.get("class-link", []),
+        ]
         link_type = options.get("link-type", "url")
         # the raw (un-normalised) target, kept for user-visible fallback text
         link_raw = options["link"]

@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- Add `class-link` to set CSS classes on the link inside a `card` or `grid-item-card` ({issue}`261`).
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),
