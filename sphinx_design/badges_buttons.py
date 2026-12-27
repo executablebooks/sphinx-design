@@ -545,10 +545,11 @@ class _ButtonDirective(SdDirective):
         else:
             # MyST: content_offset counts the lines from the directive's line
             lineno = self.lineno + self.content_offset
-        textnodes, _ = self.state.inline_text("\n".join(self.content), lineno)
+        text = "\n".join(self.content)
+        textnodes, _ = self.state.inline_text(text, lineno)
         # make link text translatable -
         # target gettext to the content lines, not the outer directive
-        translatable = nodes.inline("", "", *textnodes, translatable=True)
+        translatable = nodes.inline(text, "", *textnodes, translatable=True)
         translatable.source, translatable.line = self.state_machine.get_source_and_line(
             lineno
         )

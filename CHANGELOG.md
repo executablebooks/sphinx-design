@@ -1,5 +1,10 @@
 # Change Log
 
+## Unreleased
+
+- Preserve inline markup in gettext messages for ordinary `button-link` labels.
+  Refresh translation catalogs for formatted labels to pick up the new message IDs.
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),

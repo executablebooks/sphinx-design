@@ -239,6 +239,9 @@ and icons), which is rendered in the button, just as it is for `button-link`:
 **Bold text**
 ```
 
+When translating a `button-link`, keep the inline markup in the translation.
+For example, the gettext message for `**Read** more` includes the asterisks.
+
 To break the text of a button over several lines, write it as a line block in
 reStructuredText (one `|` per line), or end each line but the last with a
 backslash (`\`, a hard line break) in MyST Markdown.
