@@ -184,7 +184,17 @@ function onSDInputChange(event) {
 function select_tab_from_hash() {
   const hash = window.location.hash;
   if (!hash) return;
-  const target = document.getElementById(hash.slice(1));
+  const fragment = hash.slice(1);
+  let target = document.getElementById(fragment);
+  if (!target && fragment.includes("%")) {
+    // The browser percent-encodes non-ASCII characters in location.hash.
+    try {
+      target = document.getElementById(decodeURIComponent(fragment));
+    } catch {
+      // Ignore malformed escapes in a link instead of interrupting tab setup.
+      return;
+    }
+  }
   if (!target) return;
 
   let opened = false;
