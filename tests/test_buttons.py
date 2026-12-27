@@ -648,6 +648,22 @@ def test_button_link_line_block_gettext(sphinx_builder):
     assert "<br" not in pot, pot
 
 
+def test_button_link_gettext_markup(sphinx_builder):
+    """Ordinary labels keep their inline markup, just like line blocks."""
+    rst = """\
+Buttons demo
+============
+
+.. button-link:: https://example.com
+
+    **hey** there
+"""
+    builder = _build_rst(sphinx_builder, rst, "gettext")
+    pot = (builder.out_path / "index.pot").read_text(encoding="utf8")
+    assert 'index.rst:6\nmsgid "**hey** there"' in pot, pot
+    assert 'msgid "hey there"' not in pot, pot
+
+
 def test_button_link_line_block_gettext_markup(sphinx_builder):
     """A line's message keeps its inline markup, for the translator to keep.
 
