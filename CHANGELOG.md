@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Added
+
+- `card-carousel` accepts four column counts to vary the number of visible cards with screen size ({issue}`133`).
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),

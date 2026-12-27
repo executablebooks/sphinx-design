@@ -258,12 +258,14 @@ Content
 
 ## Card carousels
 
-The `card-carousel` directive can be used to create a single row of fixed width, scrollable cards.
-The argument should be a number between 1 and 12, to denote the number of cards to display.
+The `card-carousel` directive creates a single row of scrollable cards.
+Give one number from 1 to 12 to show the same number of cards at every screen size.
+As with [grids](./grids.md), you can also give four numbers for extra-small, small, medium and large screens.
+For example, `1 2 3 4` shows one card below 576px, two from 576px, three from 768px and four from 992px.
 
 When scrolling a carousel, the scroll will snap to the start of the nearest card:
 
-::::{card-carousel} 2
+::::{card-carousel} 1 2 3 4
 
 :::{card} card 1
 content

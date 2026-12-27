@@ -210,6 +210,24 @@ def test_card_carousel_with_comment(fmt, sphinx_builder):
     doctree = builder.get_doctree("index")
     cards = list(doctree.findall(lambda node: is_component(node, "card")))
     assert len(cards) == 2
+    # A single count keeps the same fixed width at every breakpoint.
+    carousel = cards[0].parent
+    assert carousel["classes"] == [
+        "sd-sphinx-override",
+        "sd-cards-carousel",
+        "sd-card-cols-2",
+    ]
+
+
+@pytest.mark.parametrize("columns", ["1 2", "1 2 3 4 5", "1 0 3 4", "1 2 3 13", "auto"])
+def test_card_carousel_invalid_columns(columns, sphinx_builder):
+    """A carousel needs one or four counts, each between 1 and 12."""
+    builder = sphinx_builder(conf_kwargs={"extensions": ["sphinx_design"]})
+    builder.src_path.joinpath("index.rst").write_text(
+        f".. card-carousel:: {columns}\n\n   .. card:: A\n", encoding="utf8"
+    )
+    builder.build(assert_pass=False)
+    assert "Invalid directive argument" in builder.warnings
 
 
 TAB_SET_WITH_COMMENT = {

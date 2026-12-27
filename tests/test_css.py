@@ -232,8 +232,10 @@ def test_generated_family_counts_match_design_toml():
     assert count(r"\.sd-rounded-[a-z0-9]+") == len(data["rounded"])
     # w/h sizing: width + height rule per size entry
     assert count(r"\.sd-[wh]-[a-z0-9]+") == 2 * len(data["sizes"])
-    # carousel: one card-width rule per column count
+    # carousel: one card-width rule per column at base + each breakpoint
     assert count(r"\.sd-card-cols-\d+>\.sd-card") == columns
+    for bp in data["breakpoints"]:
+        assert count(rf"\.sd-card-cols-{bp['name']}-\d+>\.sd-card") == columns
 
 
 @pytest.fixture

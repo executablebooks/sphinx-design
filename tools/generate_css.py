@@ -319,12 +319,20 @@ def gen_avatars(data: dict) -> str:
 
 
 def gen_card_cols(data: dict) -> str:
-    """``.sd-card-cols-<n>`` carousel card widths."""
-    # slightly under 100% so the (i+1)th card peeks in, hinting at more.
-    return "\n".join(
-        f".sd-card-cols-{i}>.sd-card {{width:{fmt_percent(90, i)}}}"
-        for i in range(1, data["columns"] + 1)
-    )
+    """Carousel card widths at base and each grid breakpoint."""
+
+    def widths(prefix: str) -> str:
+        # Slightly under 100% so the (i+1)th card peeks in, hinting at more.
+        return "\n".join(
+            f".sd-card-cols-{prefix}{i}>.sd-card {{width:{fmt_percent(90, i)}}}"
+            for i in range(1, data["columns"] + 1)
+        )
+
+    lines = [widths("")]
+    for bp in data["breakpoints"]:
+        inner = widths(f"{bp['name']}-")
+        lines.append(f"@media (min-width: {bp['min']}) {{{inner}}}")
+    return "\n".join(lines)
 
 
 def gen_container_media(data: dict) -> str:
