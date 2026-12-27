@@ -1,4 +1,4 @@
-.. card-carousel:: 2
+.. card-carousel:: 1 2 3 4
 
     .. card:: card 1
 

@@ -734,16 +734,24 @@ class CardCarouselDirective(SdDirective):
     has_content = True
     required_arguments = 1  # columns
     optional_arguments = 0
+    final_argument_whitespace = True
     option_spec = {
         "class": directives.class_option,
     }
 
     def run_with_defaults(self) -> list[nodes.Node]:
         self.assert_has_content()
-        try:
-            cols = make_choice([str(i) for i in range(1, 13)])(
-                self.arguments[0].strip()
+        counts = self.arguments[0].split()
+        if len(counts) not in (1, 4):
+            raise self.error(
+                "Invalid directive argument: expected 1 or 4 column counts"
             )
+        validate_count = make_choice([str(i) for i in range(1, 13)])
+        try:
+            column_classes = [
+                f"sd-card-cols-{size}{validate_count(count)}"
+                for size, count in zip(("", "sm-", "md-", "lg-"), counts, strict=False)
+            ]
         except ValueError as exc:
             raise self.error(f"Invalid directive argument: {exc}") from exc
         container = create_component(
@@ -751,7 +759,7 @@ class CardCarouselDirective(SdDirective):
             [
                 "sd-sphinx-override",
                 "sd-cards-carousel",
-                f"sd-card-cols-{cols}",
+                *column_classes,
                 *self.options.get("class", []),
             ],
         )
