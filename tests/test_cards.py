@@ -5,9 +5,14 @@ syntax, the deprecated ``^^^``/``+++`` separator fallback (gated on
 ``sd_card_legacy_separators``), and prove the two produce identical doctrees.
 """
 
+import re
+
+from babel.messages.catalog import Catalog
+from babel.messages.mofile import write_mo
 from docutils import nodes
 import pytest
 
+from sphinx_design.icons import sd_icon
 from sphinx_design.shared import is_component
 
 try:
@@ -586,3 +591,114 @@ def test_card_footer_line_attribution(sphinx_builder):
     assert "Unknown directive type" in builder.warnings
     assert f"index.rst:{error_line}:" in builder.warnings
     assert f"index.rst:{card_line}:" not in builder.warnings
+
+
+# ---------------------------------------------------------------------------
+# gettext translation of inline markup in card titles
+# ---------------------------------------------------------------------------
+
+CARD_TITLE_ICON = {
+    "rst": {
+        "content": """\
+Title
+=====
+
+.. grid:: 2
+
+   .. grid-item-card:: :octicon:`table` Grids
+
+      Card body.
+""",
+        "msgid": ":octicon:`table` Grids",
+        "msgstr": ":octicon:`table` Netze",
+    },
+    "myst": {
+        "content": """\
+# Title
+
+:::{grid} 2
+
+:::{grid-item-card} {octicon}`table` Grids
+
+Card body.
+:::
+
+:::
+""",
+        "msgid": "{octicon}`table` Grids",
+        "msgstr": "{octicon}`table` Netze",
+    },
+}
+
+
+def _title_builder(sphinx_builder, fmt, buildername, **conf):
+    if fmt == "rst":
+        builder = sphinx_builder(
+            buildername,
+            conf_kwargs={"extensions": ["sphinx_design"], **conf},
+        )
+        filename = "index.rst"
+    else:
+        builder = sphinx_builder(
+            buildername,
+            conf_kwargs={
+                "extensions": ["myst_parser", "sphinx_design"],
+                "myst_enable_extensions": ["colon_fence"],
+                **conf,
+            },
+        )
+        filename = "index.md"
+    builder.src_path.joinpath(filename).write_text(
+        CARD_TITLE_ICON[fmt]["content"], encoding="utf8"
+    )
+    return builder
+
+
+@pytest.mark.parametrize("fmt", ["rst", MYST_PARAM])
+def test_card_title_gettext_preserves_inline_markup(fmt, sphinx_builder):
+    """A card title's gettext message includes its inline markup.
+
+    Otherwise the ``.pot`` would contain only the text (e.g. ``"Grids"`` for
+    ``{octicon}`table` Grids``), and translating it would drop the icon.
+    """
+    case = CARD_TITLE_ICON[fmt]
+    builder = _title_builder(sphinx_builder, fmt, "gettext")
+    builder.build()
+    pot = (builder.out_path / "index.pot").read_text(encoding="utf8")
+    assert f'msgid "{case["msgid"]}"' in pot, pot
+    assert 'msgid "Grids"' not in pot, pot
+
+
+@pytest.mark.parametrize("fmt", ["rst", MYST_PARAM])
+def test_card_title_translation_preserves_icon(fmt, sphinx_builder):
+    """Translating a card title keeps its icon when the markup is kept."""
+    case = CARD_TITLE_ICON[fmt]
+    builder = _title_builder(
+        sphinx_builder,
+        fmt,
+        "html",
+        language="de",
+        locale_dirs=["locales"],
+    )
+    catalog = Catalog(locale="de", domain="index")
+    catalog.add(case["msgid"], case["msgstr"])
+    mo_dir = builder.src_path / "locales" / "de" / "LC_MESSAGES"
+    mo_dir.mkdir(parents=True)
+    with (mo_dir / "index.mo").open("wb") as handle:
+        write_mo(handle, catalog)
+
+    builder.build()
+    doctree = builder.get_doctree("index", post_transforms=True)
+    [title] = list(doctree.findall(lambda n: is_component(n, "card-title")))
+    assert title.astext().strip() == "Netze"
+    [icon] = list(title.findall(sd_icon))
+    assert "sd-octicon-table" in icon["svg"]
+
+    html = (builder.out_path / "index.html").read_text(encoding="utf8")
+    title_html = re.search(
+        r'<div class="sd-card-title[^"]*">(.*?)</div>', html, re.DOTALL
+    )
+    assert title_html, html
+    assert "sd-octicon-table" in title_html.group(1)
+    assert "Netze" in title_html.group(1)
+    assert "Grids" not in title_html.group(1)

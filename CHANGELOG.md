@@ -1,5 +1,12 @@
 # Change Log
 
+## Unreleased
+
+### Fix
+
+- 🐛 Card titles preserve inline markup (such as icon roles) in their gettext messages,
+  so translated card titles keep their icons
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),
