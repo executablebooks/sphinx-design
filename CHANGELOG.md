@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Fix
+
+- 🐛 Open tabs when the URL fragment contains a percent-encoded label or heading ID ({pr}`335`).
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),
