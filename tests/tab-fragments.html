@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tab fragment regression test</title>
+<!-- Open this file in a browser. The result should change to PASS. -->
+<input type="radio" name="tabs" id="first" checked>
+<label class="sd-tab-label" for="first">First</label>
+<div class="sd-tab-content"><span id="日本語">First panel</span></div>
+<input type="radio" name="tabs" id="second">
+<label class="sd-tab-label" for="second" id="café">Second</label>
+<div class="sd-tab-content">Second panel</div>
+<output id="result">Running</output>
+<script src="../sphinx_design/static/design-tabs.js"></script>
+<script>
+  history.replaceState(null, "", "#caf%C3%A9");
+  document.addEventListener("DOMContentLoaded", async () => {
+    const result = document.getElementById("result");
+    function check(id, fragment) {
+      if (!document.getElementById(id).checked) {
+        result.textContent = "FAIL for " + fragment;
+        throw new Error(result.textContent);
+      }
+    }
+    check("second", location.hash);
+    for (const [fragment, id] of [
+      ["#日本語", "first"],
+      ["#bad%ZZ", "first"],
+      ["#caf%C3%A9", "second"],
+    ]) {
+      const changed = new Promise(resolve =>
+        window.addEventListener("hashchange", resolve, { once: true })
+      );
+      location.hash = fragment;
+      await changed;
+      check(id, fragment);
+    }
+    result.textContent = "PASS";
+  });
+</script>
+</html>
