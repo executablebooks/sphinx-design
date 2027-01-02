@@ -88,7 +88,8 @@ Synchronisation requires that JavaScript is enabled.
 To synchronise tabs only across certain tab-sets, add the `:sync-group:` option to each `tab-set` directive with the same group name, such as `:sync-group: category`.
 
 You can also add an [HTML query string](https://en.wikipedia.org/wiki/Query_string) to the end of the page's URL,
-to automatically select a tab with a specific key across all tab-sets of the group, for example:
+to automatically select a tab with a specific key across all tab-sets of the group, even when tab selection persistence is disabled.
+For example:
 
 - [`?category=key1#synchronised-tabs`](?category=key1#synchronised-tabs){.external}
 - [`?category=key2#synchronised-tabs`](?category=key2#synchronised-tabs){.external}
