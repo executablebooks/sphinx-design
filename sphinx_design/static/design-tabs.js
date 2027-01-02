@@ -95,6 +95,7 @@ function ready() {
 
   /** @type {string[]} */
   let groups = [];
+  const tabParams = new URLSearchParams(window.location.search);
 
   document.querySelectorAll(".sd-tab-label").forEach((label) => {
     if (label instanceof HTMLElement) {
@@ -116,19 +117,17 @@ function ready() {
         }
         sd_id_to_elements[key].push(label);
 
+        // An explicit URL selection must work even without localStorage.
+        const tabParam = tabParams.get(group);
         if (groups.indexOf(group) === -1) {
           groups.push(group);
-          // Check if a specific tab has been selected via URL query parameter
-          const tabParam = new URLSearchParams(window.location.search).get(
-            group
-          );
           if (tabParam) {
             set_stored_id(group, tabParam);
           }
         }
 
-        // Check if a specific tab has been selected previously
-        let previousId = get_stored_id(group);
+        // Fall back to a stored selection only if no URL selection is given.
+        let previousId = tabParam || get_stored_id(group);
         if (previousId === id && input) {
           // set `.checked` directly (does not re-fire `change`)
           input.checked = true;

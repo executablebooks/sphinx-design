@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Fix
+
+- 🐛 URL query parameters select synchronised tabs even when browser storage is disabled or unavailable.
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),
